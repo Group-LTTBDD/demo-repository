@@ -9,11 +9,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun NewPasswordScreen(onDone: () -> Unit) {
     var pass by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val ok = pass.length >= 8 && pass.any { it.isLetter() } && pass.any { it.isDigit() } && pass == again
 
     Column(
@@ -25,8 +28,27 @@ fun NewPasswordScreen(onDone: () -> Unit) {
         AppTextField("Mật khẩu mới", pass, { pass = it }, isPassword = true)
         AppTextField("Nhập lại mật khẩu", again, { again = it }, isPassword = true)
         Text("Ít nhất 8 ký tự, gồm chữ và số.", color = Color.Gray, fontSize = 13.sp)
-        if (again.isNotEmpty() && pass != again) Text("Mật khẩu nhập lại chưa khớp", color = Color(0xFFD32F2F), fontSize = 13.sp)
-        // TODO: gọi backend đổi mật khẩu ở đây rồi mới onDone()
-        PrimaryButton("Đổi mật khẩu", enabled = ok, onClick = onDone)
+        if (again.isNotEmpty() && pass != again)
+            Text("Mật khẩu nhập lại chưa khớp", color = Color(0xFFD32F2F), fontSize = 13.sp)
+        error?.let { Text(it, color = Color(0xFFD32F2F), fontSize = 13.sp) }
+
+        PrimaryButton(if (loading) "Đang xử lý..." else "Đổi mật khẩu", enabled = ok && !loading) {
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user == null) {
+                error = "Phiên xác thực hết hạn, vui lòng thử lại từ đầu"
+            } else {
+                loading = true
+                error = null
+                user.updatePassword(pass).addOnCompleteListener { task ->
+                    loading = false
+                    if (task.isSuccessful) {
+                        FirebaseAuth.getInstance().signOut()   // bắt đăng nhập lại bằng mật khẩu mới
+                        onDone()
+                    } else {
+                        error = "Không đổi được mật khẩu: ${task.exception?.localizedMessage}"
+                    }
+                }
+            }
+        }
     }
 }

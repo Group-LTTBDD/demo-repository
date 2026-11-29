@@ -12,7 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 @Composable
 fun WelcomeScreen(onStart: () -> Unit, onLogin: () -> Unit) {
     Column(
@@ -21,19 +24,26 @@ fun WelcomeScreen(onStart: () -> Unit, onLogin: () -> Unit) {
     ) {
         Text("rentlink", fontSize = 28.sp, color = Green, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(16.dp))
-
-        // Ảnh minh họa: bỏ ảnh vào res/drawable (vd hero.jpg) rồi thay Box này bằng
-        // Image(painterResource(R.drawable.hero), null, Modifier.fillMaxWidth().height(260.dp)
-        //     .clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop)
-        Box(
-            Modifier.fillMaxWidth().height(260.dp).background(SoftGreen, RoundedCornerShape(24.dp)),
-            contentAlignment = Alignment.Center
-        ) { Text("Ảnh minh họa", color = Green) }
+        Image(
+            painter = painterResource(R.drawable.anh1),
+            contentDescription = "Ảnh minh họa RentLink",
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(260.dp)
+                .clip(RoundedCornerShape(24.dp)),
+            contentScale = ContentScale.Crop
+        )
 
         Spacer(Modifier.height(20.dp))
         Text("THUÊ DỄ DÀNG — CHIA SẺ TIỆN LỢI", color = Green, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
-        Text("Đồ bạn cần,\nngay quanh bạn", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = DarkText)
+        Text(
+            "Đồ bạn cần,\nngay quanh bạn",
+            fontSize = 34.sp,
+            lineHeight = 42.sp,
+            fontWeight = FontWeight.Bold,
+            color = DarkText
+        )
         Spacer(Modifier.height(20.dp))
         InfoCard(
             "Kết nối giữa người thuê và người cho thuê",

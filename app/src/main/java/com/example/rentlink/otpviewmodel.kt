@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
+import android.util.Log
 data class OtpUiState(
     val otp: String = "",
     val isSending: Boolean = false,
@@ -41,10 +42,11 @@ class OtpViewModel : ViewModel() {
         }
 
         override fun onVerificationFailed(e: FirebaseException) {
+            Log.e("OtpVM", "verify failed: ${e.javaClass.simpleName}: ${e.message}", e)
             val msg = when (e) {
                 is FirebaseAuthInvalidCredentialsException -> "Số điện thoại không hợp lệ"
                 is FirebaseTooManyRequestsException -> "Bạn thử quá nhiều lần, vui lòng đợi một lúc"
-                else -> "Không gửi được mã, vui lòng thử lại"
+                else -> "Không gửi được mã: ${e.localizedMessage}"
             }
             _state.update { it.copy(isSending = false, error = msg) }
         }

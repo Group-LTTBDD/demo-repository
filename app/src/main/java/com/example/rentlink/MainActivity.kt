@@ -13,6 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,8 +33,16 @@ fun AppNav() {
         composable("welcome") {
             WelcomeScreen(
                 onStart = { nav.navigate("register") },
-                // Tạm thời chưa có màn Đăng nhập nên mở Quên mật khẩu để test
-                onLogin = { nav.navigate("forgot") }
+                onLogin = { nav.navigate("login") }          // thay "forgot" cũ
+            )
+        }
+
+        composable("login") {
+            LoginScreen(
+                onBack = { nav.popBackStack() },
+                onForgot = { nav.navigate("forgot") },
+                onRegister = { nav.navigate("register") },
+                onSuccess = { nav.navigate("home") { popUpTo("welcome") { inclusive = true } } }
             )
         }
 
@@ -49,13 +61,33 @@ fun AppNav() {
         }
 
         composable("otp/{phone}/{flow}") { entry ->
+            val context = LocalContext.current
             val phone = entry.arguments?.getString("phone") ?: ""
             val flow = entry.arguments?.getString("flow") ?: "register"
             OtpScreen(
                 phone = phone,
                 onVerified = {
-                    if (flow == "reset") nav.navigate("newpass")
-                    else nav.navigate("home") { popUpTo("welcome") }
+                    if (flow == "reset") {
+                        nav.navigate("newpass")
+                    } else {
+                        val user = FirebaseAuth.getInstance().currentUser
+                        val cred = EmailAuthProvider.getCredential(SignupDraft.email, SignupDraft.password)
+                        if (user == null) {
+                            Toast.makeText(context, "Phiên xác thực hết hạn, thử lại", Toast.LENGTH_LONG).show()
+                        } else {
+                            user.linkWithCredential(cred).addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    nav.navigate("home") { popUpTo("welcome") { inclusive = true } }
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Không tạo được tài khoản: ${task.exception?.localizedMessage}",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
                 },
                 onChangePhone = { nav.popBackStack() }
             )
