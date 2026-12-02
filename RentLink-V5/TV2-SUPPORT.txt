@@ -1,0 +1,2 @@
+TV2: Home -> chuông -> Thông báo; Cá nhân -> Cài đặt -> Trợ giúp.
+Thông báo lấy từ BookingViewModel.orders (trong phiên hiện tại), trạng thái đọc lưu SharedPreferences theo UID. Chưa có backend sự kiện duyệt/từ chối, nhắc lịch, hoàn cọc. Bấm thông báo mở tab Đơn thuê hiện có; TV4 cần nối orderId vào chi tiết đơn. SettingsSupportEntry chỉ là điểm nối tạm, TV4 thay bằng Cài đặt chính thức. FAQ điều chỉnh hai câu để không mâu thuẫn luồng thanh toán trước của V5. Không sửa xác thực, booking, payment, data hay Ui.kt.
